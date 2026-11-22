@@ -6,7 +6,8 @@
     "WobbleBrawl.Flow",
     "WobbleBrawl.Data",
     "WobbleBrawl.UI",
-    "UnityEngine.UI"
+    "UnityEngine.UI",
+    "WobbleBrawl.Monetization"
   ],
   "includePlatforms": [
     "Editor"

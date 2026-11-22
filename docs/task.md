@@ -122,7 +122,7 @@ Legend: `[ ]` open, `[~]` code done but not verified here, `[x]` done and verifi
 - [x] **M4-17** Windows task-verification launcher for completed M4 content (after: M0-16)
 
 ## M5 — Monetization & launch (weeks 15-16)
-- [ ] **M5-01** `IAdService` + LevelPlay integration (Unity Ads network), editor fake (after: M3-01)
+- [~] **M5-01** `IAdService` + LevelPlay integration (Unity Ads network), editor fake (after: M3-01)
 - [ ] **M5-02** Rewarded ad placements; capped interstitials on results screen only (after: M5-01, M5-04, M3-05)
 - [ ] **M5-03** `IPurchaseService` + Unity IAP; products, Remove Ads, Restore Purchases (after: M3-07, M4-08)
 - [ ] **M5-04** `ConsentService` (consent/age gate before first ad request) (after: M5-01)

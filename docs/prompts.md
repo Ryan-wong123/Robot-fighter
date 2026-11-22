@@ -781,8 +781,8 @@ The owner verified pickup, throws in both directions, recycling, respawn, and cl
 - **Section:** M5 — Monetization & launch (weeks 15-16)
 - **Prerequisites:** M3-01
 - **Read first:** docs/PRD.md section 12; docs/architecture.md section 18
-- **Notes:** Hide Unity LevelPlay (with Unity Ads network) behind IAdService; provide an editor/test fake. No SDK calls from gameplay or UI code. Never read keys from the repo; use git-ignored config.
-- **Done when:** the M0-01 checks in `Tools/tasks/verify.json` confirm the pinned editor version, package manifest and prototype asset layout.
+- **Notes:** Hide Unity LevelPlay (with Unity Ads network) behind IAdService; provide an editor/test fake. No SDK calls from gameplay or UI code. Keep local LevelPlay identifiers in ignored config. See [LevelPlay setup and verification](levelplay_setup.md).
+- **Done when:** `AdServiceTests` passes through the task verifier and the Android LevelPlay suite verifies the Unity Ads adapter for the configured app.
 
 ### M5-02 — Rewarded ad placements; capped interstitials on results screen only
 - **Section:** M5 — Monetization & launch (weeks 15-16)

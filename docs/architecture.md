@@ -295,7 +295,7 @@ Both legacy BattleScene copies serialize their health labels, special gauges, en
 - IAP: products are defined in a `ProductDef` ScriptableObject (id, type, reward). Purchases are validated per store policy, granted idempotently, and persisted; **Restore Purchases** is mandatory.
 - `ConsentService` gates personalization and analytics (age/consent), and runs before the first ad request.
 - Economy (coins, unlocks, "Remove Ads" flag) lives in `SaveService`; all grants go through one `EconomyService` so they can be audited and tested.
-- All of this is isolated in its own assembly (`WobbleBrawl.Monetization`) above `Flow` in the dependency order, so it can be excluded from development builds.
+- `WobbleBrawl.Monetization` owns the ad contract, Android LevelPlay adapter, and Editor fake. The factory requires an explicit eligibility decision before initializing Android ads. Load and show are explicit operations, and reward confirmation is delivered separately from ad close because the SDK can report it later. The development-only Android test uses an ignored local config. See [LevelPlay setup and verification](levelplay_setup.md).
 
 ## 19. Online Multiplayer (final phase, M6): Photon Quantum 3
 
