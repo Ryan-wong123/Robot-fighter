@@ -193,7 +193,7 @@ Deadline: **5 months (about 20 weeks)**, solo. Dates are relative to the start. 
 | 6-8 | **M2 Chaos layer** | Item system (6 items), 2 stages with telegraphed hazards, comic-text VFX, AI difficulty tiers | Matches feel chaotic but fair in a playtest |
 | 9-10 | **M3 Game shell** | Main menu, fighter/stage select, results, settings, pause, save data, audio manager | Complete menu-to-results loop |
 | 11-14 | **M4 Content** | 3 more fighters (Sir Noodle, Puffin Pete, Madame Plush), boss (Mr. Jack), 2 more stages + boss stage, items up to 12, Arcade Ladder, unlocks, voice barks | Full offline game content-complete |
-| 15-16 | **M5 Monetization & launch prep** | LevelPlay (+ Unity Ads) and Unity IAP, consent flow, Google Play data-safety/target-audience forms, perf pass, analytics, store assets, closed testing | Release candidate for Google Play |
+| 15-16 | **M5 Monetization & launch prep** | LevelPlay (+ Unity Ads) and Unity IAP, consent flow, Google Play data-safety/target-audience forms, perf pass, analytics, store assets, [closed testing](closed_testing.md) | Release candidate for Google Play |
 | 17-19 | **M6 Online (stretch)** | Photon Quantum 3: port the combat core, private + public 1v1, reconnect, emotes | Online match works between two devices |
 | 20 | **Buffer / polish** | Bug fixing, store submission | Submitted |
 

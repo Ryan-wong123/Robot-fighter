@@ -333,5 +333,8 @@
   "M5-02": [
     "python3 Tools/tasks/run_unity_tests.py EditMode ResultsAdTests",
     "python3 Tools/tasks/run_unity_tests.py EditMode AdServiceTests"
+  ],
+  "M5-09": [
+    "python3 Tools/tasks/check_closed_test.py"
   ]
 }

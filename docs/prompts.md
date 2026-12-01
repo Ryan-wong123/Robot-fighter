@@ -834,9 +834,9 @@ The owner verified pickup, throws in both directions, recycling, respawn, and cl
 ### M5-09 — Closed testing on Google Play
 - **Section:** M5 — Monetization & launch (weeks 15-16)
 - **Prerequisites:** M5-02, M5-03, M5-07
-- **Read first:** docs/PRD.md section 12; docs/architecture.md section 18
-- **Notes:** Owner task. The agent prepares what it can and gives the owner exact steps.
-- **Done when:** the M0-01 checks in `Tools/tasks/verify.json` confirm the pinned editor version, package manifest and prototype asset layout.
+- **Read first:** [Closed testing runbook](closed_testing.md) and [Play Console declarations](play_store_declarations.md).
+- **Notes:** Owner task. The runbook includes setup, release notes, tester invitation, scenario checklist, and the local evidence record.
+- **Done when:** the installed Play closed build and test feedback have been reviewed, blocking issues have been fixed and retested, any applicable account testing gate has been met, and the evidence verifier passes.
 
 ### M5-10 — Release candidate AAB signed and uploaded
 - **Section:** M5 — Monetization & launch (weeks 15-16)
