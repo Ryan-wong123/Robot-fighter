@@ -141,6 +141,7 @@ namespace WobbleBrawl.UI
             settingsPanel.SetActive(false);
             BuildPrivacyPanel();
             BuildShop();
+            BuildAnalyticsControls();
             pauseButton = CreateButton("Pause Match", 0f, Cream, out var pauseCaption);
             pauseCaption.text = "Pause";
             var pauseRect = (RectTransform)pauseButton.transform;
@@ -247,7 +248,9 @@ namespace WobbleBrawl.UI
         {
             if (app.IsPrimary && Input.GetKeyDown(KeyCode.Escape))
             {
-                if (shopOpen)
+                if (analyticsOpen)
+                    CloseAnalytics();
+                else if (shopOpen)
                     CloseShop();
                 else if (privacyPanel.gameObject.activeSelf)
                     SavePrivacyChoice(false);
@@ -275,6 +278,7 @@ namespace WobbleBrawl.UI
                 Stretch(safeContent, min, max);
                 Stretch(privacyPanel, min, max);
                 Stretch(shopPanel, min, max);
+                Stretch(analyticsPanel, min, max);
             }
             if (menuArt.texture != null)
             {
@@ -314,14 +318,24 @@ namespace WobbleBrawl.UI
             bool showPrivacy = !app.IsLoading && (privacyOpen ||
                 (app.State == AppState.MainMenu && GameSettings.Consent.Choice == AdPrivacyChoice.Unanswered));
             bool showShop = shopOpen && settingsOpen && !app.IsLoading && app.State == AppState.MainMenu;
+            bool showAnalytics = analyticsOpen && settingsOpen && !app.IsLoading;
+            analyticsPanel.gameObject.SetActive(showAnalytics);
             shopPanel.gameObject.SetActive(showShop);
-            safeContent.gameObject.SetActive(!showPrivacy && !showShop);
+            safeContent.gameObject.SetActive(!showPrivacy && !showShop && !showAnalytics);
             privacyPanel.gameObject.SetActive(showPrivacy);
             if (showPrivacy)
             {
                 menuArt.gameObject.SetActive(false);
                 menuRail.SetActive(false);
                 RenderPrivacy();
+                return;
+            }
+
+            if (showAnalytics)
+            {
+                menuArt.gameObject.SetActive(false);
+                menuRail.SetActive(false);
+                RenderAnalyticsSettings();
                 return;
             }
 

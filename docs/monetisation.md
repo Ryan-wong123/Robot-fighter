@@ -31,7 +31,7 @@ Moving the file out of Assets disables the test entry point. Release builds reje
 
 ## M5-04 Ad Privacy
 
-The game collects a local choice, without a birth date. Players can continue without ads. An adult can confirm they are 18 or older and then separately allow personalized ads. The choice is stored with the existing save. Analytics remain disabled. Before launch, verify the final privacy notice and any required consent platform for the intended audiences and networks. [LevelPlay consent documentation](https://docs.unity.com/grow/levelplay/platform/legal-resources/ironsource-gdpr-compliance)
+The game collects a local choice, without a birth date. Players can continue without ads. An adult can confirm they are 18 or older and then separately allow personalized ads. The choice is stored with the existing save. Usage Analytics has its own opt-in in Settings. Before launch, verify the final privacy notice and any required consent platform for the intended audiences and networks. [LevelPlay consent documentation](https://docs.unity.com/grow/levelplay/platform/legal-resources/ironsource-gdpr-compliance)
 
 ### Verify in Unity
 
@@ -63,3 +63,27 @@ Set prices in Play Console. The Android shop displays the price returned by Goog
 - **Android:** Confirm both products show local currency prices. Cancel a test purchase and confirm no benefit is delivered. Complete one coin purchase and confirm exactly 100 coins are delivered. Restart and run **Restore Purchases**. The consumed pack should add no coins.
 - Buy **Remove Ads**, then reinstall with the same Play account and use **Restore Purchases** on a fresh local save. Confirm it returns to **Owned**. A restored coin purchase that was already consumed does not recreate a lost local coin balance.
 - Receipt signature and app/product checks run locally before confirmation. A tamper-resistant cross-device wallet and refund reconciliation require store-backed entitlement and transaction tracking before a paid launch. [Unity IAP receipt validation](https://docs.unity.com/en-us/iap/receipt-validation)
+
+## M5-06 Usage analytics and crash reporting
+
+Usage analytics are off by default and independent of Ad Privacy. In **Boot → Settings → Usage Analytics**, an adult can allow analytics or turn them off. The saved choice controls the Unity Analytics SDK. Withdrawal stops new event collection immediately.
+
+### Set up Unity Cloud
+
+1. Link this project to your Unity Cloud project. In the Dashboard, enable Analytics in the environment you use to test. Create and enable the following events in **Analytics → Event Manager**. Set all listed parameters to **String**. [Create custom events](https://docs.unity.com/en-us/analytics/events/custom-event)
+
+   | Event | Parameters |
+   | --- | --- |
+   | `wb_match_started` | `matchMode`, `arenaId` |
+   | `wb_match_completed` | `matchMode`, `arenaId`, `matchOutcome` |
+
+   `matchMode` is `quick_fight`, `arcade`, or `versus`. `arenaId` is the scene identifier. `matchOutcome` is `win`, `loss`, or `draw`. The app sends no player-entered text or receipt data in these custom events. Unity may send its standard events and SDK metadata when collection is enabled.
+
+2. Enable **Diagnostics Data** for the Android test build under **File → Build Profiles → Diagnostics**. The repository defaults to Diagnostics off. Unity 6.3 Diagnostics collects native crashes, exceptions, and ANRs at the build level. The in-game analytics toggle controls Unity Analytics only. Review the build setting and disclosures before enabling Diagnostics for distribution. [Unity Diagnostics build settings](https://docs.unity.com/en-us/cloud/developer-data/configure-diagnostics-editor)
+
+### Verify
+
+1. In Unity, open the Analytics Debug Panel and start from Boot with a test save. Start and finish a match with **Usage Analytics** off. No Wobble Brawl match events should be recorded.
+2. Opt in, wait for the Debug Panel to show Analytics is active, and play a full match. Expect one `wb_match_started` and one `wb_match_completed`. Quit a second match early and expect its start event only. Restart to check persistence. Turn analytics off and confirm subsequent matches produce no events. [Unity Analytics Debug Panel](https://docs.unity.com/en-us/analytics/sdks-and-apis/debugging)
+3. On an Android development build with Diagnostics enabled, add the build define `WOBBLE_DIAGNOSTICS_TEST` and use **Settings → Usage Analytics → Log test exception**. Look for **Wobble Brawl diagnostics test exception** in the Unity Dashboard Diagnostics issues. Omit the define from distributed builds. This probe tests exception delivery without terminating the app. [Unity project Diagnostics](https://docs.unity.com/en-us/cloud/developer-data-framework/project-diagnostics)
+4. Run `MatchTelemetryTests` and `SaveServiceTests` in EditMode.

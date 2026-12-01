@@ -2,6 +2,7 @@
   "name": "WobbleBrawl.EditMode",
   "references": [
     "WobbleBrawl.Core",
+    "WobbleBrawl.Telemetry",
     "WobbleBrawl.Gameplay",
     "WobbleBrawl.Flow",
     "WobbleBrawl.Data",

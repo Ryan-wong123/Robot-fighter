@@ -24,6 +24,7 @@ namespace WobbleBrawl.Core
         public int Version = SaveService.CurrentVersion;
         public SavedSettings Settings = new SavedSettings();
         public AdPrivacyChoice AdPrivacy;
+        public bool AnalyticsAllowed;
         public int Coins;
         public bool HasRemovedAds;
         public List<string> DeliveredPurchaseIds = new List<string>();
@@ -73,6 +74,11 @@ namespace WobbleBrawl.Core
                 {
                     // A backup can predate a withdrawal. Ask again before using ads.
                     data.AdPrivacy = AdPrivacyChoice.Unanswered;
+                }
+
+                if (data != null)
+                {
+                    data.AnalyticsAllowed = false;
                 }
 
                 return data ?? new SaveData();

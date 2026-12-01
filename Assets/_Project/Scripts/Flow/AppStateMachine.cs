@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using WobbleBrawl.Data;
 using WobbleBrawl.Core;
+using WobbleBrawl.Telemetry;
 
 namespace WobbleBrawl.Flow
 {
@@ -73,6 +74,7 @@ namespace WobbleBrawl.Flow
         }
         private readonly ArcadeLadder ladder = new ArcadeLadder();
         private Coroutine pendingResults;
+        private MatchTelemetry telemetry;
         private string matchScene;
         private CharacterDef selectedFighter;
         private CharacterDef sirNoodle;
@@ -184,11 +186,15 @@ namespace WobbleBrawl.Flow
         private void Start()
         {
             if (IsPrimary)
+            {
+                telemetry = new MatchTelemetry(GameSettings.Consent, new UnityAnalyticsSink());
                 Enter(AppState.MainMenu);
+            }
         }
 
         private void OnDestroy()
         {
+            telemetry?.Dispose();
             DetachMatch();
             if (IsPrimary)
             {
@@ -387,6 +393,12 @@ namespace WobbleBrawl.Flow
             OpponentWins = match.OpponentWins;
             DetachMatch();
             Result = result;
+            telemetry?.Complete(result switch
+            {
+                RoundResult.PlayerWins => "win",
+                RoundResult.OpponentWins => "loss",
+                _ => "draw"
+            });
             if (IsArcade) ladder.RecordResult(result == RoundResult.PlayerWins);
             CoinsEarned = wallet.AwardMatch(result == RoundResult.PlayerWins, result == RoundResult.Draw, ArcadeCleared);
             pendingResults = StartCoroutine(ShowResults());
@@ -415,6 +427,10 @@ namespace WobbleBrawl.Flow
                 Changed?.Invoke();
 
             yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+            if (next == AppState.Match)
+            {
+                telemetry?.Start(Mode, sceneName);
+            }
 
             IsLoading = false;
             Enter(next);

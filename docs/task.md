@@ -127,7 +127,7 @@ Legend: `[ ]` open, `[~]` code done but not verified here, `[x]` done and verifi
 - [~] **M5-03** `IPurchaseService` + Unity IAP; products, Remove Ads, Restore Purchases (after: M3-07, M4-08)
 - [ ] **M5-04** `ConsentService` (consent/age gate before first ad request) (after: M5-01)
 - [ ] **M5-05** Google Play: data-safety form, content rating questionnaire, target-audience declaration (owner) (after: M5-03)
-- [ ] **M5-06** Analytics and crash reporting (after: M3-01)
+- [~] **M5-06** Analytics and crash reporting (after: M3-01)
 - [ ] **M5-07** Performance pass on a low-end device (draw calls, GC, physics, thermals) (after: M4-05, M4-10, M4-11)
 - [ ] **M5-08** Store listing assets (icon, screenshots, feature graphic, description) (owner) (after: M4-05, M4-10, M4-11)
 - [ ] **M5-09** Closed testing on Google Play (owner) (after: M5-02, M5-03, M5-07)

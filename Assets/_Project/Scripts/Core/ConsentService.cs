@@ -6,16 +6,20 @@ namespace WobbleBrawl.Core
     public sealed class ConsentService
     {
         private readonly Func<AdPrivacyChoice, bool> _save;
+        private readonly Func<bool, bool> _saveAnalytics;
 
         public AdPrivacyChoice Choice { get; private set; }
         public bool CanRequestAds => Choice == AdPrivacyChoice.AdultOptIn;
-        public bool CanCollectAnalytics => false;
+        public bool CanCollectAnalytics { get; private set; }
         public event Action Changed;
 
-        public ConsentService(AdPrivacyChoice savedChoice, Func<AdPrivacyChoice, bool> save)
+        public ConsentService(AdPrivacyChoice savedChoice, Func<AdPrivacyChoice, bool> save,
+            bool analyticsAllowed = false, Func<bool, bool> saveAnalytics = null)
         {
             Choice = Enum.IsDefined(typeof(AdPrivacyChoice), savedChoice) ? savedChoice : AdPrivacyChoice.Unanswered;
             _save = save ?? throw new ArgumentNullException(nameof(save));
+            _saveAnalytics = saveAnalytics;
+            CanCollectAnalytics = analyticsAllowed && _saveAnalytics != null;
         }
 
         /// <summary>Enables ads only after an explicit adult opt-in has been saved.</summary>
@@ -26,6 +30,29 @@ namespace WobbleBrawl.Core
 
         /// <summary>Stops ad requests for this session even if the preference cannot be saved.</summary>
         public bool DeclineAds() => SetChoice(AdPrivacyChoice.NoAds);
+
+        /// <summary>Updates the separate analytics choice and denies collection on a failed opt-in.</summary>
+        public bool SetAnalyticsAllowed(bool allowed, bool isAdult)
+        {
+            if (_saveAnalytics == null || (allowed && !isAdult))
+            {
+                return false;
+            }
+
+            bool saved = _saveAnalytics(allowed);
+            if (!saved && allowed)
+            {
+                return false;
+            }
+
+            if (CanCollectAnalytics != allowed)
+            {
+                CanCollectAnalytics = allowed;
+                Changed?.Invoke();
+            }
+
+            return saved;
+        }
 
         private bool SetChoice(AdPrivacyChoice choice)
         {

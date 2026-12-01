@@ -816,7 +816,7 @@ The owner verified pickup, throws in both directions, recycling, respawn, and cl
 - **Section:** M5 — Monetization & launch (weeks 15-16)
 - **Prerequisites:** M3-01
 - **Read first:** docs/PRD.md section 12; docs/architecture.md section 18
-- **Done when:** the M0-01 checks in `Tools/tasks/verify.json` confirm the pinned editor version, package manifest and prototype asset layout.
+- **Done when:** `MatchTelemetryTests` and `SaveServiceTests` pass, and Unity Analytics and Diagnostics receive the expected data during the [test checklist](monetisation.md#m5-06-usage-analytics-and-crash-reporting).
 
 ### M5-07 — Performance pass on a low-end device (draw calls, GC, physics, thermals)
 - **Section:** M5 — Monetization & launch (weeks 15-16)

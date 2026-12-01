@@ -1,0 +1,8 @@
+{
+  "name": "WobbleBrawl.Telemetry",
+  "references": [
+    "WobbleBrawl.Core",
+    "Unity.Services.Analytics",
+    "Unity.Services.Core"
+  ]
+}

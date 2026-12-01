@@ -71,6 +71,16 @@ namespace WobbleBrawl.Core
                 // Keep an in-memory denial even when writing to disk fails.
                 saved.AdPrivacy = choice == AdPrivacyChoice.NoAds ? choice : previous;
                 return false;
+            }, saved.AnalyticsAllowed, allowed =>
+            {
+                saved.AnalyticsAllowed = allowed;
+                if (saves.Save(saved))
+                {
+                    return true;
+                }
+
+                saved.AnalyticsAllowed = false;
+                return false;
             });
             var settings = saved.Settings;
             Master = settings.Master;

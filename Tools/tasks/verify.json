@@ -319,5 +319,9 @@
   ],
   "M5-03": [
     "python3 Tools/tasks/run_unity_tests.py EditMode PurchaseServiceTests"
+  ],
+  "M5-06": [
+    "python3 Tools/tasks/run_unity_tests.py EditMode MatchTelemetryTests",
+    "python3 Tools/tasks/run_unity_tests.py EditMode SaveServiceTests"
   ]
 }

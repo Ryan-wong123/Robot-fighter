@@ -139,6 +139,7 @@ Each stage has 1-2 signature hazards that cycle during the round, always telegra
   - **Ads:** rewarded ads only for player-initiated benefits (e.g., double coins after a match, a free daily item box); optional interstitials between matches with a frequency cap (never mid-match, never right after a KO celebration). Never block the fight flow. M5-01 provides the SDK service and device diagnostics. The M5-04 privacy screen lets everyone play without ads. Ads require self-attestation of age 18 or older and a separate personalized-ad opt-in. Players can withdraw in Settings → Ad Privacy. Gameplay placements are added in M5-02.
   - **IAP:** coin packs, cosmetic skins/costumes/taunts, a "Remove Ads" purchase, and optional fighter unlock bundles. Cosmetic-first; no pay-to-win stat advantages. The initial shop offers a 100-coin pack and Remove Ads. Remove Ads suppresses automatic interstitials while keeping optional rewarded ads available to players who opt in.
   - Required: restore purchases, parental-friendly flow (audience is 10+), consent/age handling for ad personalization (GDPR/COPPA-style requirements), and clear pricing. SDKs are decided (LevelPlay + Unity Ads network, Unity IAP); Google Play policy checks (Billing, ads, data safety form, target-audience declaration) happen in M5.
+- Usage analytics are optional, off by default, and restricted to adults who opt in. Unity Diagnostics for crash and exception reporting is enabled per build.
 - Local save data only for MVP (see [`architecture.md`](architecture.md)).
 
 ## 13. AI Opponents
