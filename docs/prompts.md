@@ -116,8 +116,8 @@ Do task <ID> from docs/task.md.
 - **Section:** CI & Tooling
 - **Prerequisites:** M0-01
 - **Read first:** docs/architecture.md section 15; AGENTS.md section 3.1
-- **Notes:** Owner task. The agent prepares what it can and gives the owner exact steps.
-- **Done when:** the M0-01 checks in `Tools/tasks/verify.json` confirm the pinned editor version, package manifest and prototype asset layout.
+- **Notes:** Owner task. The English copy and graphics are prepared, and the [listing guide](store_listing.md) documents the gameplay capture tool and Play Console review steps.
+- **Done when:** the listing asset verifier passes and the owner reviews the authentic gameplay captures and Play Console listing preview.
 
 ### CI-04 — Android signing: keystore stored as a GitHub secret, release build workflow verified
 - **Section:** CI & Tooling
