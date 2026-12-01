@@ -25,6 +25,8 @@ namespace WobbleBrawl.Core
         public SavedSettings Settings = new SavedSettings();
         public AdPrivacyChoice AdPrivacy;
         public int Coins;
+        public bool HasRemovedAds;
+        public List<string> DeliveredPurchaseIds = new List<string>();
         public List<string> UnlockedArenas = new List<string>();
         public List<string> UnlockedFighters = new List<string> { "Blobby" };
     }
@@ -187,6 +189,7 @@ namespace WobbleBrawl.Core
                 settings.Layout = ControlLayout.Standard;
             settings.Quality = Math.Max(-1, settings.Quality);
             data.Coins = Math.Max(0, data.Coins);
+            data.DeliveredPurchaseIds ??= new List<string>();
             data.UnlockedArenas ??= new List<string>();
             data.UnlockedFighters ??= new List<string>();
             if (!data.UnlockedFighters.Contains("Blobby"))

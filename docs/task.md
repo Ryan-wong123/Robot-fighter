@@ -124,7 +124,7 @@ Legend: `[ ]` open, `[~]` code done but not verified here, `[x]` done and verifi
 ## M5 — Monetization & launch (weeks 15-16)
 - [~] **M5-01** `IAdService` + LevelPlay integration (Unity Ads network), editor fake (after: M3-01)
 - [ ] **M5-02** Rewarded ad placements; capped interstitials on results screen only (after: M5-01, M5-04, M3-05)
-- [ ] **M5-03** `IPurchaseService` + Unity IAP; products, Remove Ads, Restore Purchases (after: M3-07, M4-08)
+- [~] **M5-03** `IPurchaseService` + Unity IAP; products, Remove Ads, Restore Purchases (after: M3-07, M4-08)
 - [ ] **M5-04** `ConsentService` (consent/age gate before first ad request) (after: M5-01)
 - [ ] **M5-05** Google Play: data-safety form, content rating questionnaire, target-audience declaration (owner) (after: M5-03)
 - [ ] **M5-06** Analytics and crash reporting (after: M3-01)

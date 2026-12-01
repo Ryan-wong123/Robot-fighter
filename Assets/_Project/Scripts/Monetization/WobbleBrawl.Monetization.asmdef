@@ -2,6 +2,9 @@
   "name": "WobbleBrawl.Monetization",
   "references": [
     "Unity.LevelPlay",
+    "Unity.Purchasing",
+    "Unity.Purchasing.Security",
+    "Unity.Purchasing.SecurityCore",
     "WobbleBrawl.Core"
   ]
 }

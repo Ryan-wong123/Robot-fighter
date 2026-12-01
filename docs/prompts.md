@@ -796,7 +796,7 @@ The owner verified pickup, throws in both directions, recycling, respawn, and cl
 - **Prerequisites:** M3-07, M4-08
 - **Read first:** docs/PRD.md section 12; docs/architecture.md section 18
 - **Notes:** Hide Unity IAP behind IPurchaseService; ProductDef ScriptableObjects; idempotent grants; Remove Ads; Restore Purchases.
-- **Done when:** the M0-01 checks in `Tools/tasks/verify.json` confirm the pinned editor version, package manifest and prototype asset layout.
+- **Done when:** `PurchaseServiceTests` passes and the [Google Play purchase checklist](monetisation.md#m5-03-google-play-purchases) passes on a license-testing account.
 
 ### M5-04 — `ConsentService` (consent/age gate before first ad request)
 - **Section:** M5 — Monetization & launch (weeks 15-16)

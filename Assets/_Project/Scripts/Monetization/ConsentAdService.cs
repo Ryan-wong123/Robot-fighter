@@ -7,24 +7,26 @@ namespace WobbleBrawl.Monetization
     {
         private readonly ConsentService _consent;
         private readonly Func<IAdService> _create;
+        private readonly EconomyService _economy;
         private IAdService _service;
         private bool _stopped;
 
         public event Action<string> RewardEarned;
 
-        internal ConsentAdService(ConsentService consent, Func<IAdService> create)
+        internal ConsentAdService(ConsentService consent, Func<IAdService> create, EconomyService economy)
         {
             _consent = consent;
             _create = create;
+            _economy = economy;
             _consent.Changed += OnConsentChanged;
         }
 
         public bool IsReady(AdFormat format, string placement = null) =>
-            !_stopped && _consent.CanRequestAds && _service?.IsReady(format, placement) == true;
+            CanRequest(format) && _service?.IsReady(format, placement) == true;
 
         public bool TryLoad(AdFormat format)
         {
-            if (_stopped || !_consent.CanRequestAds)
+            if (!CanRequest(format))
             {
                 return false;
             }
@@ -44,7 +46,11 @@ namespace WobbleBrawl.Monetization
         }
 
         public bool TryShow(AdFormat format, string placement, Action<AdShowOutcome> completed) =>
-            !_stopped && _consent.CanRequestAds && _service?.TryShow(format, placement, completed) == true;
+            CanRequest(format) && _service?.TryShow(format, placement, completed) == true;
+
+        private bool CanRequest(AdFormat format) =>
+            !_stopped && _consent.CanRequestAds &&
+            (format != AdFormat.Interstitial || _economy?.HasRemovedAds != true);
 
         private void OnRewarded(string placement) => RewardEarned?.Invoke(placement);
 

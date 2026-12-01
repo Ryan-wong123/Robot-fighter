@@ -39,3 +39,27 @@ The game collects a local choice, without a birth date. Players can continue wit
 2. Open **Settings → Ad Privacy**. Confirm **I am 18 or older** opens a separate opt-in step. Choose **Allow personalized ads**, restart, and confirm the prompt stays closed.
 3. Reopen **Settings → Ad Privacy**, choose **Play without ads**, and restart. Confirm normal play remains available. The EditMode tests verify that the gate blocks ad operations before opt-in and again after withdrawal.
 4. Run **ConsentServiceTests** and **SaveServiceTests** in EditMode. M5-02 will provide the gameplay buttons for testing actual ad delivery.
+
+## M5-03 Google Play purchases
+
+Open **Boot → Settings → Shop**. The two product definitions live under `Assets/_Project/Resources/StoreProducts`.
+
+| Google Play product ID | Type | Delivery |
+| --- | --- | --- |
+| `coins_100` | Consumable one-time product | Credits 100 coins once for each verified purchase. |
+| `remove_ads` | Non-consumable one-time product | Disables automatic interstitials. Optional rewarded ads still require ad consent. |
+
+Set prices in Play Console. The Android shop displays the price returned by Google Play. The Editor shop uses a local fake and writes to the Editor save.
+
+### Set up an Android test
+
+1. Create and activate the two one-time products in the Play Console app that matches Unity's Android package name. Use the IDs above. Leave multi-quantity purchases disabled for these products. Set prices and make the products available to your test account. [Google Play one-time products](https://developer.android.com/google/play/billing/one-time-products)
+2. Copy the app's **Google Play billing public key** (Base64 RSA verification key) into `Assets/_Project/Resources/GooglePlayBilling.local.txt` as plain text. Git ignores the file and its Unity metadata. This public key is bundled in Android builds. Keep service-account credentials and signing keys outside Assets.
+3. Upload a signed AAB to a Play test track, enroll the Google account as a license tester, and install from Google Play with that account. Use Play's test payment methods. [Google Play Billing testing](https://developer.android.com/google/play/billing/test)
+
+### Verify purchases and restore
+
+- **Editor:** Open **Settings → Shop**. Buy **100 Coins**, confirm the balance increases by 100, buy **Remove Ads**, and confirm it displays **Owned**. Restart and confirm both values persist. Run `PurchaseServiceTests` in EditMode against a temporary save.
+- **Android:** Confirm both products show local currency prices. Cancel a test purchase and confirm no benefit is delivered. Complete one coin purchase and confirm exactly 100 coins are delivered. Restart and run **Restore Purchases**. The consumed pack should add no coins.
+- Buy **Remove Ads**, then reinstall with the same Play account and use **Restore Purchases** on a fresh local save. Confirm it returns to **Owned**. A restored coin purchase that was already consumed does not recreate a lost local coin balance.
+- Receipt signature and app/product checks run locally before confirmation. A tamper-resistant cross-device wallet and refund reconciliation require store-backed entitlement and transaction tracking before a paid launch. [Unity IAP receipt validation](https://docs.unity.com/en-us/iap/receipt-validation)

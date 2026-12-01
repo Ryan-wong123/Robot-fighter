@@ -7,7 +7,7 @@ using WobbleBrawl.Core;
 namespace WobbleBrawl.UI
 {
     [RequireComponent(typeof(AppStateMachine))]
-    public sealed class AppFlowView : MonoBehaviour
+    public sealed partial class AppFlowView : MonoBehaviour
     {
         private static readonly Color Navy = new Color(.075f, .094f, .16f);
         private static readonly Color Cream = new Color(1f, .96f, .86f);
@@ -140,6 +140,7 @@ namespace WobbleBrawl.UI
             settingsPanel.AddComponent<SettingsView>().Build(font);
             settingsPanel.SetActive(false);
             BuildPrivacyPanel();
+            BuildShop();
             pauseButton = CreateButton("Pause Match", 0f, Cream, out var pauseCaption);
             pauseCaption.text = "Pause";
             var pauseRect = (RectTransform)pauseButton.transform;
@@ -246,7 +247,9 @@ namespace WobbleBrawl.UI
         {
             if (app.IsPrimary && Input.GetKeyDown(KeyCode.Escape))
             {
-                if (privacyPanel.gameObject.activeSelf)
+                if (shopOpen)
+                    CloseShop();
+                else if (privacyPanel.gameObject.activeSelf)
                     SavePrivacyChoice(false);
                 else if (settingsOpen)
                     SecondaryAction();
@@ -271,6 +274,7 @@ namespace WobbleBrawl.UI
                 var max = new Vector2(safeArea.xMax / screenSize.x, safeArea.yMax / screenSize.y);
                 Stretch(safeContent, min, max);
                 Stretch(privacyPanel, min, max);
+                Stretch(shopPanel, min, max);
             }
             if (menuArt.texture != null)
             {
@@ -309,7 +313,9 @@ namespace WobbleBrawl.UI
 
             bool showPrivacy = !app.IsLoading && (privacyOpen ||
                 (app.State == AppState.MainMenu && GameSettings.Consent.Choice == AdPrivacyChoice.Unanswered));
-            safeContent.gameObject.SetActive(!showPrivacy);
+            bool showShop = shopOpen && settingsOpen && !app.IsLoading && app.State == AppState.MainMenu;
+            shopPanel.gameObject.SetActive(showShop);
+            safeContent.gameObject.SetActive(!showPrivacy && !showShop);
             privacyPanel.gameObject.SetActive(showPrivacy);
             if (showPrivacy)
             {
@@ -319,7 +325,17 @@ namespace WobbleBrawl.UI
                 return;
             }
 
+            if (showShop)
+            {
+                menuArt.gameObject.SetActive(false);
+                menuRail.SetActive(false);
+                RenderShop();
+                input.SetSelectedGameObject(shopBack.gameObject);
+                return;
+            }
+
             settingsPanel.SetActive(settingsOpen);
+            shopEntry.gameObject.SetActive(app.State == AppState.MainMenu);
             balance.gameObject.SetActive(!settingsOpen && !app.IsLoading && app.State != AppState.Match);
             balance.text = $"Coins: {app.Coins}";
             SetUnlockCaption(sirNoodleButton, "Sir Noodle", app.FighterCost("SirNoodle"));

@@ -316,5 +316,8 @@
   "M5-04": [
     "python3 Tools/tasks/run_unity_tests.py EditMode ConsentServiceTests",
     "python3 Tools/tasks/run_unity_tests.py EditMode SaveServiceTests"
+  ],
+  "M5-03": [
+    "python3 Tools/tasks/run_unity_tests.py EditMode PurchaseServiceTests"
   ]
 }

@@ -19,10 +19,10 @@ namespace WobbleBrawl.Monetization
     public static class AdServiceFactory
     {
         // Own one instance for the app session. The first allowed load starts the SDK.
-        public static IAdService Create(LevelPlaySettings settings, ConsentService consent)
+        public static IAdService Create(LevelPlaySettings settings, ConsentService consent, EconomyService economy = null)
         {
             return new ConsentAdService(consent ?? throw new ArgumentNullException(nameof(consent)),
-                () => CreatePlatformService(settings));
+                () => CreatePlatformService(settings), economy ?? GameSettings.Economy);
         }
 
         private static IAdService CreatePlatformService(LevelPlaySettings settings)

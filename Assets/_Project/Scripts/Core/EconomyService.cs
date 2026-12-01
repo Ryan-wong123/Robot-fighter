@@ -8,6 +8,36 @@ namespace WobbleBrawl.Core
         private readonly SaveData data;
         private readonly SaveService saves;
         public int Balance => data.Coins;
+        public bool HasRemovedAds => data.HasRemovedAds;
+
+        /// <summary>Atomically saves a verified store purchase and its grant.</summary>
+        public bool TryGrantStorePurchase(string purchaseId, int coins, bool removesAds)
+        {
+            if (string.IsNullOrWhiteSpace(purchaseId) || (removesAds ? coins != 0 : coins <= 0))
+            {
+                return false;
+            }
+
+            if (data.DeliveredPurchaseIds.Contains(purchaseId))
+            {
+                return true;
+            }
+
+            int previousBalance = data.Coins;
+            bool previouslyRemovedAds = data.HasRemovedAds;
+            data.Coins = (int)Math.Min(int.MaxValue, (long)previousBalance + coins);
+            data.HasRemovedAds |= removesAds;
+            data.DeliveredPurchaseIds.Add(purchaseId);
+            if (saves.Save(data))
+            {
+                return true;
+            }
+
+            data.Coins = previousBalance;
+            data.HasRemovedAds = previouslyRemovedAds;
+            data.DeliveredPurchaseIds.Remove(purchaseId);
+            return false;
+        }
 
         public EconomyService(SaveService saves, SaveData data)
         {
