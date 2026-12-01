@@ -821,8 +821,8 @@ The owner verified pickup, throws in both directions, recycling, respawn, and cl
 ### M5-07 — Performance pass on a low-end device (draw calls, GC, physics, thermals)
 - **Section:** M5 — Monetization & launch (weeks 15-16)
 - **Prerequisites:** M4-05, M4-10, M4-11
-- **Read first:** docs/PRD.md section 12; docs/architecture.md section 18
-- **Done when:** the M0-01 checks in `Tools/tasks/verify.json` confirm the pinned editor version, package manifest and prototype asset layout.
+- **Read first:** [PRD](PRD.md), [architecture performance budget](architecture.md#14-performance-budget-mobile), [Android performance verification](performance.md).
+- **Done when:** the device evidence verifier passes three baseline arena captures and a warm boss capture, with GC, physics, and thermal observations from the low-end device.
 
 ### M5-08 — Store listing assets (icon, screenshots, feature graphic, description)
 - **Section:** M5 — Monetization & launch (weeks 15-16)

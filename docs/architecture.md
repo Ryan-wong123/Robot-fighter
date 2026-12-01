@@ -255,6 +255,7 @@ AudioManager is attached to the persistent Boot app root. Direct arena play crea
 - GC: zero per-frame allocations in combat loops (use `NonAlloc`, caches, `Animator.StringToHash`).
 - Particles: hard caps on count; mobile-friendly shaders; pooled.
 - Profile on a **real low-end device** at the end of every milestone.
+- Boot requests 60 FPS for Android matches and 30 FPS outside matches. The development-only match recorder and host-side evidence verifier are documented in [Android performance](performance.md).
 
 ## 15. Build, Tooling & Repo Hygiene
 - Commit `ProjectSettings/` and `Packages/manifest.json`; add a Unity `.gitignore` (Library, Temp, Logs, obj, UserSettings, builds).

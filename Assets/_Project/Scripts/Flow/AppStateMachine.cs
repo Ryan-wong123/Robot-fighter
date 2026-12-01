@@ -75,6 +75,13 @@ namespace WobbleBrawl.Flow
         private readonly ArcadeLadder ladder = new ArcadeLadder();
         private Coroutine pendingResults;
         private MatchTelemetry telemetry;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private const int AndroidMatchFrameRate = 60;
+        private const int AndroidMenuFrameRate = 30;
+#endif
+#if UNITY_ANDROID && DEVELOPMENT_BUILD && WOBBLE_PERFORMANCE_CAPTURE && !UNITY_EDITOR
+        private MatchPerformanceCapture performanceCapture;
+#endif
         private string matchScene;
         private CharacterDef selectedFighter;
         private CharacterDef sirNoodle;
@@ -188,6 +195,9 @@ namespace WobbleBrawl.Flow
             if (IsPrimary)
             {
                 telemetry = new MatchTelemetry(GameSettings.Consent, new UnityAnalyticsSink());
+#if UNITY_ANDROID && DEVELOPMENT_BUILD && WOBBLE_PERFORMANCE_CAPTURE && !UNITY_EDITOR
+                performanceCapture = gameObject.AddComponent<MatchPerformanceCapture>();
+#endif
                 Enter(AppState.MainMenu);
             }
         }
@@ -413,6 +423,9 @@ namespace WobbleBrawl.Flow
 
         private IEnumerator Load(string sceneName, AppState next)
         {
+#if UNITY_ANDROID && DEVELOPMENT_BUILD && WOBBLE_PERFORMANCE_CAPTURE && !UNITY_EDITOR
+            performanceCapture?.Finish(completed: false);
+#endif
             IsLoading = true;
             MatchPause.Resume();
             DetachMatch();
@@ -430,6 +443,9 @@ namespace WobbleBrawl.Flow
             if (next == AppState.Match)
             {
                 telemetry?.Start(Mode, sceneName);
+#if UNITY_ANDROID && DEVELOPMENT_BUILD && WOBBLE_PERFORMANCE_CAPTURE && !UNITY_EDITOR
+                performanceCapture?.Begin(sceneName);
+#endif
             }
 
             IsLoading = false;
@@ -438,6 +454,15 @@ namespace WobbleBrawl.Flow
 
         private void Enter(AppState state)
         {
+#if UNITY_ANDROID && DEVELOPMENT_BUILD && WOBBLE_PERFORMANCE_CAPTURE && !UNITY_EDITOR
+            if (state == AppState.Results)
+            {
+                performanceCapture?.Finish(completed: true);
+            }
+#endif
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Application.targetFrameRate = state == AppState.Match ? AndroidMatchFrameRate : AndroidMenuFrameRate;
+#endif
             State = state;
             Changed?.Invoke();
         }

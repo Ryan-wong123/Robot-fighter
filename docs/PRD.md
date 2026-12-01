@@ -16,7 +16,7 @@ A mobile-first, 2.5D brawler in the spirit of Street Fighter, rebuilt around **c
 - **Audience:** casual-to-mid-core mobile players, 10+, who like party/brawler games (think "Stick Fight", "Party Animals", "Brawlhalla"-lite) and short sessions.
 - **Platforms:** Android and iOS **(primary)**. Editor/desktop with keyboard/gamepad is a **dev convenience**, not a shipping target.
 - **Orientation:** landscape only.
-- **Performance targets (start):** 60 FPS on a mid-range 2021 phone, 30 FPS floor on low-end; <= 150 MB install size for base game; cold start < 5 s.
+- **Performance targets (start):** 60 FPS on a mid-range 2021 phone, 30 FPS floor on low-end; <= 150 MB install size for base game; cold start < 5 s. See [Android performance verification](performance.md).
 
 ## 4. Theme & Tone
 - **Tone:** goofy, bouncy, slapstick, colorful. Cartoon violence only: no blood, no gore. Targeting a family-friendly rating.

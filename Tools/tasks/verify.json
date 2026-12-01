@@ -323,5 +323,8 @@
   "M5-06": [
     "python3 Tools/tasks/run_unity_tests.py EditMode MatchTelemetryTests",
     "python3 Tools/tasks/run_unity_tests.py EditMode SaveServiceTests"
+  ],
+  "M5-07": [
+    "python3 Tools/tasks/android_performance.py --verify Logs/Performance/M5-07.json"
   ]
 }
