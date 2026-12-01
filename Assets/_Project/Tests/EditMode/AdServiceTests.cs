@@ -20,10 +20,9 @@ public sealed class AdServiceTests
     {
         using var service = new FakeAdService();
         var events = new List<string>();
-        service.RewardEarned += events.Add;
-
         Assert.That(service.TryLoad(AdFormat.Rewarded), Is.True);
-        Assert.That(service.TryShow(AdFormat.Rewarded, "double-coins", outcome => events.Add(outcome.ToString())), Is.True);
+        Assert.That(service.TryShow(AdFormat.Rewarded, "double-coins", outcome => events.Add(outcome.ToString()),
+            () => events.Add("double-coins")), Is.True);
         Assert.That(events, Is.EqualTo(new[] { "double-coins", "Closed" }));
     }
 
@@ -31,10 +30,10 @@ public sealed class AdServiceTests
     public void InterstitialClosesWithoutRewardAndDisposedServiceRejectsRequests()
     {
         using var service = new FakeAdService();
-        service.RewardEarned += _ => Assert.Fail("Interstitial unexpectedly rewarded.");
         AdShowOutcome? outcome = null;
 
-        Assert.That(service.TryShow(AdFormat.Interstitial, null, result => outcome = result), Is.True);
+        Assert.That(service.TryShow(AdFormat.Interstitial, null, result => outcome = result,
+            () => Assert.Fail("Interstitial unexpectedly rewarded.")), Is.True);
         Assert.That(outcome, Is.EqualTo(AdShowOutcome.Closed));
 
         service.Dispose();

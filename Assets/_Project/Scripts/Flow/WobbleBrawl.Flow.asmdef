@@ -2,6 +2,7 @@
   "name": "WobbleBrawl.Flow",
   "references": [
     "WobbleBrawl.Core",
+    "WobbleBrawl.Monetization",
     "WobbleBrawl.Telemetry",
     "WobbleBrawl.Data",
     "WobbleBrawl.Gameplay"

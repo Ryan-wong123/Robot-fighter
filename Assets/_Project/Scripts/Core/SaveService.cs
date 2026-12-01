@@ -27,6 +27,8 @@ namespace WobbleBrawl.Core
         public bool AnalyticsAllowed;
         public int Coins;
         public bool HasRemovedAds;
+        public int AdResultsSinceInterstitial;
+        public long LastInterstitialAttemptUtc;
         public List<string> DeliveredPurchaseIds = new List<string>();
         public List<string> UnlockedArenas = new List<string>();
         public List<string> UnlockedFighters = new List<string> { "Blobby" };
@@ -195,6 +197,8 @@ namespace WobbleBrawl.Core
                 settings.Layout = ControlLayout.Standard;
             settings.Quality = Math.Max(-1, settings.Quality);
             data.Coins = Math.Max(0, data.Coins);
+            data.AdResultsSinceInterstitial = Math.Max(0, data.AdResultsSinceInterstitial);
+            data.LastInterstitialAttemptUtc = Math.Max(0, data.LastInterstitialAttemptUtc);
             data.DeliveredPurchaseIds ??= new List<string>();
             data.UnlockedArenas ??= new List<string>();
             data.UnlockedFighters ??= new List<string>();

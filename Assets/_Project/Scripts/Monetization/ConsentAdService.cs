@@ -11,8 +11,6 @@ namespace WobbleBrawl.Monetization
         private IAdService _service;
         private bool _stopped;
 
-        public event Action<string> RewardEarned;
-
         internal ConsentAdService(ConsentService consent, Func<IAdService> create, EconomyService economy)
         {
             _consent = consent;
@@ -39,20 +37,17 @@ namespace WobbleBrawl.Monetization
                     return false;
                 }
 
-                _service.RewardEarned += OnRewarded;
             }
 
             return _service.TryLoad(format);
         }
 
-        public bool TryShow(AdFormat format, string placement, Action<AdShowOutcome> completed) =>
-            CanRequest(format) && _service?.TryShow(format, placement, completed) == true;
+        public bool TryShow(AdFormat format, string placement, Action<AdShowOutcome> completed, Action earnedReward = null) =>
+            CanRequest(format) && _service?.TryShow(format, placement, completed, earnedReward) == true;
 
         private bool CanRequest(AdFormat format) =>
             !_stopped && _consent.CanRequestAds &&
             (format != AdFormat.Interstitial || _economy?.HasRemovedAds != true);
-
-        private void OnRewarded(string placement) => RewardEarned?.Invoke(placement);
 
         private void OnConsentChanged()
         {
@@ -75,11 +70,9 @@ namespace WobbleBrawl.Monetization
             _service = null;
             if (service != null)
             {
-                service.RewardEarned -= OnRewarded;
                 service.Dispose();
             }
 
-            RewardEarned = null;
         }
     }
 }

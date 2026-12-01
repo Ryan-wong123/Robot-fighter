@@ -329,5 +329,9 @@
   ],
   "M5-08": [
     "python3 Tools/tasks/check_store_listing.py"
+  ],
+  "M5-02": [
+    "python3 Tools/tasks/run_unity_tests.py EditMode ResultsAdTests",
+    "python3 Tools/tasks/run_unity_tests.py EditMode AdServiceTests"
   ]
 }

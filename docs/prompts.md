@@ -788,8 +788,8 @@ The owner verified pickup, throws in both directions, recycling, respawn, and cl
 - **Section:** M5 — Monetization & launch (weeks 15-16)
 - **Prerequisites:** M5-01, M5-04, M3-05
 - **Read first:** docs/PRD.md section 12; docs/architecture.md section 18
-- **Notes:** Rewarded ads only on player-initiated buttons; capped interstitials on the Results screen only; never during a round. Rewards granted through EconomyService on the success callback.
-- **Done when:** the M0-01 checks in `Tools/tasks/verify.json` confirm the pinned editor version, package manifest and prototype asset layout.
+- **Notes:** The owner approved implementing with the Editor fake before Android prerequisites were verified. Rewarded ads are optional, interstitials run only on Results, and the verified reward is granted through EconomyService.
+- **Done when:** `ResultsAdTests` and `AdServiceTests` pass and the [Results ad checklist](monetisation.md#m5-02-ads-on-the-results-screen) passes.
 
 ### M5-03 — `IPurchaseService` + Unity IAP; products, Remove Ads, Restore Purchases
 - **Section:** M5 — Monetization & launch (weeks 15-16)

@@ -6,8 +6,6 @@ namespace WobbleBrawl.Monetization
     {
         private bool disposed;
 
-        public event Action<string> RewardEarned;
-
         public bool IsReady(AdFormat format, string placement = null)
         {
             return !disposed && (format == AdFormat.Rewarded || format == AdFormat.Interstitial);
@@ -15,13 +13,13 @@ namespace WobbleBrawl.Monetization
 
         public bool TryLoad(AdFormat format) => IsReady(format);
 
-        public bool TryShow(AdFormat format, string placement, Action<AdShowOutcome> completed)
+        public bool TryShow(AdFormat format, string placement, Action<AdShowOutcome> completed, Action earnedReward = null)
         {
             if (!IsReady(format, placement))
                 return false;
 
             if (format == AdFormat.Rewarded)
-                RewardEarned?.Invoke(placement);
+                earnedReward?.Invoke();
 
             completed?.Invoke(AdShowOutcome.Closed);
             return true;
@@ -30,7 +28,6 @@ namespace WobbleBrawl.Monetization
         public void Dispose()
         {
             disposed = true;
-            RewardEarned = null;
         }
     }
 }

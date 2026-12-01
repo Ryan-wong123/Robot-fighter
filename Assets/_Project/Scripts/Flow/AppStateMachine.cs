@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 using WobbleBrawl.Data;
 using WobbleBrawl.Core;
 using WobbleBrawl.Telemetry;
+using WobbleBrawl.Monetization;
 
 namespace WobbleBrawl.Flow
 {
@@ -75,6 +76,7 @@ namespace WobbleBrawl.Flow
         private readonly ArcadeLadder ladder = new ArcadeLadder();
         private Coroutine pendingResults;
         private MatchTelemetry telemetry;
+        private ResultsAdSession resultsAds;
 #if UNITY_ANDROID && !UNITY_EDITOR
         private const int AndroidMatchFrameRate = 60;
         private const int AndroidMenuFrameRate = 30;
@@ -121,6 +123,11 @@ namespace WobbleBrawl.Flow
         public int OpponentWins { get; private set; }
         public bool IsPaused => MatchPause.IsPaused;
         public bool CanPause => State == AppState.Match && !IsLoading && match != null && match.IsRoundRunning;
+        public bool IsShowingResultsAd => resultsAds?.IsPresenting == true;
+        public bool ShowsResultsAdOffer => resultsAds?.ShowsRewardOffer == true;
+        public bool CanClaimResultsAdReward => resultsAds?.CanClaim == true;
+        public string ResultsAdMessage => resultsAds?.Message;
+        public string ResultsAdRewardLabel => resultsAds?.RewardLabel;
         public string MatchSummary => $"{PlayerWins} – {OpponentWins}";
         public event Action Changed;
 
@@ -195,6 +202,9 @@ namespace WobbleBrawl.Flow
             if (IsPrimary)
             {
                 telemetry = new MatchTelemetry(GameSettings.Consent, new UnityAnalyticsSink());
+                resultsAds = new ResultsAdSession(AdServiceFactory.CreateForGame(GameSettings.Consent, wallet),
+                    GameSettings.Consent, wallet);
+                resultsAds.Changed += OnResultsAdsChanged;
 #if UNITY_ANDROID && DEVELOPMENT_BUILD && WOBBLE_PERFORMANCE_CAPTURE && !UNITY_EDITOR
                 performanceCapture = gameObject.AddComponent<MatchPerformanceCapture>();
 #endif
@@ -205,6 +215,11 @@ namespace WobbleBrawl.Flow
         private void OnDestroy()
         {
             telemetry?.Dispose();
+            if (resultsAds != null)
+            {
+                resultsAds.Changed -= OnResultsAdsChanged;
+                resultsAds.Dispose();
+            }
             DetachMatch();
             if (IsPrimary)
             {
@@ -310,9 +325,33 @@ namespace WobbleBrawl.Flow
             Changed?.Invoke();
         }
 
+        private void Update()
+        {
+            if (State == AppState.Results && !IsLoading)
+            {
+                resultsAds?.Tick(Time.realtimeSinceStartupAsDouble, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            }
+        }
+
+        private void OnResultsAdsChanged()
+        {
+            if (State == AppState.Results)
+            {
+                Changed?.Invoke();
+            }
+        }
+
+        public void ClaimResultsAdReward()
+        {
+            if (State == AppState.Results && !IsLoading)
+            {
+                resultsAds?.Claim();
+            }
+        }
+
         public void StartMatch()
         {
-            if (IsLoading)
+            if (IsLoading || IsShowingResultsAd)
                 return;
             if (State == AppState.Selection && Step == SelectionStep.Stage && CanStartMatch)
             {
@@ -349,7 +388,7 @@ namespace WobbleBrawl.Flow
 
         public void ReturnToMenu()
         {
-            if (IsLoading)
+            if (IsLoading || IsShowingResultsAd)
                 return;
             if (State == AppState.Selection)
             {
@@ -426,6 +465,7 @@ namespace WobbleBrawl.Flow
 #if UNITY_ANDROID && DEVELOPMENT_BUILD && WOBBLE_PERFORMANCE_CAPTURE && !UNITY_EDITOR
             performanceCapture?.Finish(completed: false);
 #endif
+            resultsAds?.Leave();
             IsLoading = true;
             MatchPause.Resume();
             DetachMatch();
@@ -463,7 +503,12 @@ namespace WobbleBrawl.Flow
 #if UNITY_ANDROID && !UNITY_EDITOR
             Application.targetFrameRate = state == AppState.Match ? AndroidMatchFrameRate : AndroidMenuFrameRate;
 #endif
+            bool enteringResults = state == AppState.Results && State != AppState.Results;
             State = state;
+            if (enteringResults)
+            {
+                resultsAds?.Enter(CoinsEarned, Time.realtimeSinceStartupAsDouble, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            }
             Changed?.Invoke();
         }
     }

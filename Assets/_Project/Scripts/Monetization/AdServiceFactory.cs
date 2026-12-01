@@ -1,5 +1,6 @@
 using System;
 using WobbleBrawl.Core;
+using UnityEngine;
 
 namespace WobbleBrawl.Monetization
 {
@@ -25,6 +26,33 @@ namespace WobbleBrawl.Monetization
                 () => CreatePlatformService(settings), economy ?? GameSettings.Economy);
         }
 
+        public static IAdService CreateForGame(ConsentService consent, EconomyService economy)
+        {
+            LevelPlaySettings settings = null;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            var config = Resources.Load<TextAsset>("LevelPlayGameplay.local");
+#if DEVELOPMENT_BUILD
+            // The diagnostics build owns the SDK session while its local test config is present.
+            if (Resources.Load<TextAsset>("LevelPlayTest.local") != null)
+            {
+                return Create(null, consent, economy);
+            }
+#endif
+            if (config != null)
+            {
+                try
+                {
+                    settings = JsonUtility.FromJson<LevelPlaySettings>(config.text);
+                }
+                catch (ArgumentException)
+                {
+                    Debug.LogWarning("The local gameplay LevelPlay configuration is invalid.");
+                }
+            }
+#endif
+            return Create(settings, consent, economy);
+        }
+
         private static IAdService CreatePlatformService(LevelPlaySettings settings)
         {
 #if UNITY_EDITOR
@@ -33,9 +61,7 @@ namespace WobbleBrawl.Monetization
             if (settings == null || !settings.IsComplete)
                 return null;
 
-            var service = new LevelPlayAdService(settings);
-            service.Initialize(gdprConsent: true, ccpaOptOut: true);
-            return service;
+            return new LevelPlayAdService(settings);
 #else
             return null;
 #endif

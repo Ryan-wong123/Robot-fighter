@@ -8,18 +8,22 @@ namespace WobbleBrawl.Monetization
     internal sealed class LevelPlayAdService : IAdService
     {
         private readonly LevelPlaySettings settings;
-        private readonly HashSet<string> rewardedAuctions = new HashSet<string>();
+        private const int MaxRewardCallbacks = 32;
+        private const double InitializationRetrySeconds = 15;
+        private readonly Dictionary<string, Action> rewardCallbacks = new Dictionary<string, Action>();
+        private readonly Queue<string> rewardAuctions = new Queue<string>();
+        private Action showReward;
+        private string showRewardAuction;
         private LevelPlayRewardedAd rewarded;
         private LevelPlayInterstitialAd interstitial;
         private Action<AdShowOutcome> showCompleted;
         private bool initializing;
+        private double nextInitialization;
         private bool showing;
         private bool rewardedLoading;
         private bool interstitialLoading;
         private bool disposed;
         private bool launchTestSuite;
-
-        public event Action<string> RewardEarned;
 
         internal LevelPlayAdService(LevelPlaySettings settings)
         {
@@ -28,7 +32,7 @@ namespace WobbleBrawl.Monetization
 
         internal void Initialize(bool gdprConsent, bool ccpaOptOut, bool testSuite = false)
         {
-            if (disposed || initializing || rewarded != null)
+            if (disposed || initializing || rewarded != null || Time.realtimeSinceStartupAsDouble < nextInitialization)
                 return;
 
             initializing = true;
@@ -63,6 +67,12 @@ namespace WobbleBrawl.Monetization
             if (disposed || showing || launchTestSuite || IsReady(format))
                 return false;
 
+            if (rewarded == null && !initializing)
+            {
+                Initialize(gdprConsent: true, ccpaOptOut: true);
+                return false;
+            }
+
             switch (format)
             {
                 case AdFormat.Rewarded when rewarded != null && !rewardedLoading:
@@ -78,7 +88,7 @@ namespace WobbleBrawl.Monetization
             }
         }
 
-        public bool TryShow(AdFormat format, string placement, Action<AdShowOutcome> completed)
+        public bool TryShow(AdFormat format, string placement, Action<AdShowOutcome> completed, Action earnedReward = null)
         {
             if (!IsReady(format, placement))
                 return false;
@@ -86,9 +96,14 @@ namespace WobbleBrawl.Monetization
             showing = true;
             showCompleted = completed;
             if (format == AdFormat.Rewarded)
+            {
+                showReward = earnedReward;
                 rewarded.ShowAd(placement);
+            }
             else
+            {
                 interstitial.ShowAd(placement);
+            }
 
             return true;
         }
@@ -105,7 +120,12 @@ namespace WobbleBrawl.Monetization
             rewarded = new LevelPlayRewardedAd(settings.rewardedAdUnitId.Trim());
             rewarded.OnAdLoaded += _ => rewardedLoading = false;
             rewarded.OnAdLoadFailed += _ => rewardedLoading = false;
-            rewarded.OnAdClosed += _ => FinishShow(AdShowOutcome.Closed);
+            rewarded.OnAdDisplayed += RegisterRewardCallback;
+            rewarded.OnAdClosed += info =>
+            {
+                RegisterRewardCallback(info);
+                FinishShow(AdShowOutcome.Closed);
+            };
             rewarded.OnAdDisplayFailed += (_, _) => FinishShow(AdShowOutcome.Failed);
             rewarded.OnAdRewarded += OnRewarded;
 
@@ -118,15 +138,37 @@ namespace WobbleBrawl.Monetization
 
         private void OnInitializationFailed(LevelPlayInitError error)
         {
+            nextInitialization = Time.realtimeSinceStartupAsDouble + InitializationRetrySeconds;
             DetachInitializationHandlers();
             Debug.LogWarning("LevelPlay initialization failed. Check the Android app configuration and connection.");
         }
 
+        private void RegisterRewardCallback(LevelPlayAdInfo info)
+        {
+            if (disposed || showReward == null || string.IsNullOrEmpty(info.AuctionId))
+            {
+                return;
+            }
+
+            if (rewardAuctions.Count == MaxRewardCallbacks)
+            {
+                rewardCallbacks.Remove(rewardAuctions.Dequeue());
+            }
+
+            showRewardAuction = info.AuctionId;
+            rewardAuctions.Enqueue(showRewardAuction);
+            rewardCallbacks[showRewardAuction] = showReward;
+            showReward = null;
+        }
+
         private void OnRewarded(LevelPlayAdInfo info, LevelPlayReward reward)
         {
-            // Use the auction ID so a late reward is independent of the current fullscreen ad.
-            if (!disposed && !string.IsNullOrEmpty(info.AuctionId) && rewardedAuctions.Add(info.AuctionId))
-                RewardEarned?.Invoke(info.PlacementName);
+            if (!disposed && !string.IsNullOrEmpty(info.AuctionId) &&
+                rewardCallbacks.TryGetValue(info.AuctionId, out var callback))
+            {
+                rewardCallbacks.Remove(info.AuctionId);
+                callback.Invoke();
+            }
         }
 
         private void FinishShow(AdShowOutcome outcome)
@@ -134,6 +176,13 @@ namespace WobbleBrawl.Monetization
             if (!showing)
                 return;
 
+            if (outcome == AdShowOutcome.Failed && showRewardAuction != null)
+            {
+                rewardCallbacks.Remove(showRewardAuction);
+            }
+
+            showReward = null;
+            showRewardAuction = null;
             showing = false;
             var callback = showCompleted;
             showCompleted = null;
@@ -161,7 +210,8 @@ namespace WobbleBrawl.Monetization
             DetachInitializationHandlers();
             rewarded?.Dispose();
             interstitial?.Dispose();
-            RewardEarned = null;
+            rewardCallbacks.Clear();
+            rewardAuctions.Clear();
             FinishShow(AdShowOutcome.Failed);
         }
     }

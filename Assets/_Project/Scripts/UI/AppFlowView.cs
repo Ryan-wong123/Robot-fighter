@@ -142,6 +142,7 @@ namespace WobbleBrawl.UI
             BuildPrivacyPanel();
             BuildShop();
             BuildAnalyticsControls();
+            BuildResultsAds();
             pauseButton = CreateButton("Pause Match", 0f, Cream, out var pauseCaption);
             pauseCaption.text = "Pause";
             var pauseRect = (RectTransform)pauseButton.transform;
@@ -310,6 +311,9 @@ namespace WobbleBrawl.UI
             pauseButton.gameObject.SetActive(app.State == AppState.Match && !app.IsLoading && !app.IsPaused);
             pauseButton.interactable = app.CanPause;
             panel.SetActive(visible);
+            rewardAdButton.gameObject.SetActive(false);
+            rewardAdStatus.gameObject.SetActive(false);
+            secondary.interactable = true;
             if (!visible || app.IsLoading)
                 input.SetSelectedGameObject(null);
             if (!visible)
@@ -481,6 +485,7 @@ namespace WobbleBrawl.UI
                     }
                     description.text += $"\n+{app.CoinsEarned} coins";
                     secondaryText.text = "Main Menu";
+                    RenderResultsAds();
                     break;
                 case AppState.Match:
                     title.text = "Paused";

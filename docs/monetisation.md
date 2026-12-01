@@ -1,6 +1,6 @@
 # Monetisation setup
 
-M5-01 adds the ad service and an opt-in Android integration test. The Editor uses a fake. The game has no ad buttons at this stage. M5-04 adds the game’s Ad Privacy screen and consent gate. M5-02 adds the gameplay-facing placements and frequency cap.
+M5-01 adds the ad service and an opt-in Android integration test. The Editor uses a fake. M5-04 adds Ad Privacy. M5-02 adds the Results-screen bonus button and interstitial cap.
 
 ## M5-01 LevelPlay dashboard and Unity setup
 
@@ -27,7 +27,7 @@ Moving the file out of Assets disables the test entry point. Release builds reje
 
 - **Editor:** Open **Window → General → Test Runner → EditMode** and run **AdServiceTests**. Expect three passes covering selection of the fake, the rewarded completion callback, and interstitial close without a reward. To run the same project verifier, close Unity, set `UNITY_PATH` to the installed `Unity.exe`, and run `python Tools/tasks/tick_tasks.py --complete M5-01` from the repository root.
 - **Android:** In **File → Build Profiles**, select Android and tick **Development Build**. Build and Run on a test phone. With the local config present, the LevelPlay suite should open once after launch. It uses portrait orientation. Select **Unity Ads**, then load and show one rewarded and one interstitial test ad. Confirm the rewarded test completes and the interstitial closes cleanly. This checks the installed adapter and dashboard configuration using the SDK's own suite. [LevelPlay integration test suite](https://docs.unity.com/grow/levelplay/sdk/unity/integration-test-suite)
-- **Normal launch:** Move the JSON and its generated `.meta` out of Assets, rebuild, and launch from Boot. Verify you can start and finish a match without any ad appearing.
+- **Normal launch:** Move the local test and gameplay JSON files and their generated `.meta` files out of Assets, then rebuild and launch from Boot. Verify you can start and finish a match without any ad appearing.
 
 ## M5-04 Ad Privacy
 
@@ -38,7 +38,7 @@ The game collects a local choice, without a birth date. Players can continue wit
 1. Use a fresh test save and open **Boot**. Confirm **Ad Privacy** opens first and **Play without ads** goes to the main menu. Restart and confirm the choice persists.
 2. Open **Settings → Ad Privacy**. Confirm **I am 18 or older** opens a separate opt-in step. Choose **Allow personalized ads**, restart, and confirm the prompt stays closed.
 3. Reopen **Settings → Ad Privacy**, choose **Play without ads**, and restart. Confirm normal play remains available. The EditMode tests verify that the gate blocks ad operations before opt-in and again after withdrawal.
-4. Run **ConsentServiceTests** and **SaveServiceTests** in EditMode. M5-02 will provide the gameplay buttons for testing actual ad delivery.
+4. Run **ConsentServiceTests** and **SaveServiceTests** in EditMode. See the M5-02 gameplay ad setup below to verify delivery.
 
 ## M5-03 Google Play purchases
 
@@ -87,3 +87,22 @@ Usage analytics are off by default and independent of Ad Privacy. In **Boot → 
 2. Opt in, wait for the Debug Panel to show Analytics is active, and play a full match. Expect one `wb_match_started` and one `wb_match_completed`. Quit a second match early and expect its start event only. Restart to check persistence. Turn analytics off and confirm subsequent matches produce no events. [Unity Analytics Debug Panel](https://docs.unity.com/en-us/analytics/sdks-and-apis/debugging)
 3. On an Android development build with Diagnostics enabled, add the build define `WOBBLE_DIAGNOSTICS_TEST` and use **Settings → Usage Analytics → Log test exception**. Look for **Wobble Brawl diagnostics test exception** in the Unity Dashboard Diagnostics issues. Omit the define from distributed builds. This probe tests exception delivery without terminating the app. [Unity project Diagnostics](https://docs.unity.com/en-us/cloud/developer-data-framework/project-diagnostics)
 4. Run `MatchTelemetryTests` and `SaveServiceTests` in EditMode.
+
+## M5-02 Ads on the Results screen
+
+With ads allowed, **Watch ad · Double coins** appears on a completed match's Results screen. Following reward confirmation, it adds a bonus equal to the coins actually awarded for that match. Closing a video is separate from reward confirmation. A late confirmation can still credit the original match after leaving Results. If a confirmed reward cannot be saved, the Results screen offers a save retry without another ad.
+
+Automatic interstitials are eligible after **three eligible Results visits**, with **at least 120 seconds between attempts**. The cap is stored in the save. An eligible ad can show three seconds after Results opens, provided it is ready at that check. Leaving before the check, requesting the bonus first, opting out, or owning Remove Ads skips the interstitial. Rematch and Main Menu stay available while an ad is loading. They are disabled only for an accepted fullscreen ad until it closes or fails.
+
+### Set up Android gameplay ads
+
+1. In the Android LevelPlay app, create a Rewarded placement named `results_double_coins` and an Interstitial placement named `results_interstitial`. Assign them to the corresponding units configured for Unity Ads and enable test delivery for the device. [LevelPlay rewarded placements](https://docs.unity.com/en-us/grow/levelplay/sdk/unity/migrate-rewarded-ad-unit-api)
+2. Copy the same three-field JSON template from M5-01 into `Assets/_Project/Resources/LevelPlayGameplay.local.json` with the Android App Key and Ad Unit IDs. The file and its Unity metadata are ignored by Git. Those client identifiers are included in the build. Keep dashboard credentials and secrets out of Assets.
+3. For the gameplay run, move `LevelPlayTest.local.json` and its meta out of Assets. That separate diagnostic config launches the SDK suite and takes precedence over the gameplay path in development builds. Gameplay ads require the local config and an adult opt-in in Ad Privacy.
+
+### Verify
+
+- **Editor:** Opt in in **Settings → Ad Privacy**, then finish a match. Click the bonus button and check the balance increases by the match's displayed coin award exactly once. The Editor adapter completes the ad immediately.
+- **Editor tests:** Run `ResultsAdTests` and `AdServiceTests`. They cover late and duplicated reward callbacks, leaving Results early, the persistent interstitial cap, Remove Ads, and unavailable ads.
+- **Android:** Complete the rewarded test video once and skip another before earning the reward. Verify the completed video grants one bonus and the skipped one grants zero. Verify purchase or restore of Remove Ads still permits the optional rewarded ad.
+- **Android:** On an eligible third Results visit, wait on Results. Verify an available interstitial appears only there. Repeat inside the 120-second interval and leave Results early on another eligible match. Check that no interstitial appears during the next round. Test with ads declined and with no ad available.

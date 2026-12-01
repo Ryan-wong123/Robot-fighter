@@ -9,6 +9,60 @@ namespace WobbleBrawl.Core
         private readonly SaveService saves;
         public int Balance => data.Coins;
         public bool HasRemovedAds => data.HasRemovedAds;
+        public int AdResultsSinceInterstitial => data.AdResultsSinceInterstitial;
+        public long LastInterstitialAttemptUtc => data.LastInterstitialAttemptUtc;
+
+        /// <summary>Persists one eligible Results visit up to the frequency cap.</summary>
+        public bool TryRecordAdResult(int cap)
+        {
+            int before = data.AdResultsSinceInterstitial;
+            if (before >= cap)
+            {
+                return true;
+            }
+
+            data.AdResultsSinceInterstitial++;
+            if (saves.Save(data))
+            {
+                return true;
+            }
+            data.AdResultsSinceInterstitial = before;
+            return false;
+        }
+
+        /// <summary>Reserves the cap before attempting an interstitial.</summary>
+        public bool TryReserveInterstitial(long utcSeconds)
+        {
+            int beforeCount = data.AdResultsSinceInterstitial;
+            long beforeTime = data.LastInterstitialAttemptUtc;
+            data.AdResultsSinceInterstitial = 0;
+            data.LastInterstitialAttemptUtc = utcSeconds;
+            if (saves.Save(data))
+            {
+                return true;
+            }
+            data.AdResultsSinceInterstitial = beforeCount;
+            data.LastInterstitialAttemptUtc = beforeTime;
+            return false;
+        }
+
+        /// <summary>Persists a confirmed Results reward together with the existing coin balance.</summary>
+        public bool TryAwardBonusCoins(int coins)
+        {
+            if (coins <= 0)
+            {
+                return false;
+            }
+
+            int before = data.Coins;
+            data.Coins = (int)Math.Min(int.MaxValue, (long)before + coins);
+            if (saves.Save(data))
+            {
+                return true;
+            }
+            data.Coins = before;
+            return false;
+        }
 
         /// <summary>Atomically saves a verified store purchase and its grant.</summary>
         public bool TryGrantStorePurchase(string purchaseId, int coins, bool removesAds)
