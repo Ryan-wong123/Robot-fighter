@@ -1,5 +1,5 @@
 using System;
-using UnityEngine;
+using WobbleBrawl.Core;
 
 namespace WobbleBrawl.Monetization
 {
@@ -18,14 +18,15 @@ namespace WobbleBrawl.Monetization
 
     public static class AdServiceFactory
     {
-        // Call once per app session, after the caller resolves age eligibility and privacy.
-        // A null result means ads are disabled or unavailable on this platform.
-        public static IAdService Create(
-            LevelPlaySettings settings, bool adsAllowed, bool gdprConsent, bool ccpaOptOut)
+        // Own one instance for the app session. The first allowed load starts the SDK.
+        public static IAdService Create(LevelPlaySettings settings, ConsentService consent)
         {
-            if (!adsAllowed)
-                return null;
+            return new ConsentAdService(consent ?? throw new ArgumentNullException(nameof(consent)),
+                () => CreatePlatformService(settings));
+        }
 
+        private static IAdService CreatePlatformService(LevelPlaySettings settings)
+        {
 #if UNITY_EDITOR
             return new FakeAdService();
 #elif UNITY_ANDROID
@@ -33,7 +34,7 @@ namespace WobbleBrawl.Monetization
                 return null;
 
             var service = new LevelPlayAdService(settings);
-            service.Initialize(gdprConsent, ccpaOptOut);
+            service.Initialize(gdprConsent: true, ccpaOptOut: true);
             return service;
 #else
             return null;

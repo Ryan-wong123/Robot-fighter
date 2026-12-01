@@ -22,7 +22,7 @@ public sealed class SaveServiceTests
     [Test]
     public void SaveServiceRoundTripsSettingsAndProgress()
     {
-        var data = new SaveData { Coins = 123 };
+        var data = new SaveData { Coins = 123, AdPrivacy = AdPrivacyChoice.AdultOptIn };
         data.Settings.Voice = .37f;
         data.UnlockedFighters.Add("Sir Noodle");
         data.Settings.Master = .27f;
@@ -35,6 +35,7 @@ public sealed class SaveServiceTests
         Assert.That(loaded.Settings.Haptics, Is.False);
         Assert.That(loaded.Settings.Layout, Is.EqualTo(ControlLayout.Mirrored));
         Assert.That(loaded.Coins, Is.EqualTo(123));
+        Assert.That(loaded.AdPrivacy, Is.EqualTo(AdPrivacyChoice.AdultOptIn));
         Assert.That(loaded.Settings.Voice, Is.EqualTo(.37f).Within(.001f));
         Assert.That(loaded.UnlockedFighters, Does.Contain("Sir Noodle"));
         Assert.That(File.Exists(path + ".tmp"), Is.False);
@@ -56,11 +57,12 @@ public sealed class SaveServiceTests
     public void SaveServiceUsesBackupAndPreservesItWhileRecovering()
     {
         var service = new SaveService(path);
-        Assert.That(service.Save(new SaveData { Coins = 20 }), Is.True);
+        Assert.That(service.Save(new SaveData { Coins = 20, AdPrivacy = AdPrivacyChoice.AdultOptIn }), Is.True);
         Assert.That(service.Save(new SaveData { Coins = 40 }), Is.True);
         File.WriteAllText(path, "{truncated");
         var restored = service.Load();
         Assert.That(restored.Coins, Is.EqualTo(20));
+        Assert.That(restored.AdPrivacy, Is.EqualTo(AdPrivacyChoice.Unanswered));
         Assert.That(service.Save(restored), Is.True);
         File.WriteAllText(path, "bad again");
         Assert.That(service.Load().Coins, Is.EqualTo(20));

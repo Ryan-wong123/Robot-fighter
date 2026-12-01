@@ -1,6 +1,7 @@
 {
   "name": "WobbleBrawl.Monetization",
   "references": [
-    "Unity.LevelPlay"
+    "Unity.LevelPlay",
+    "WobbleBrawl.Core"
   ]
 }

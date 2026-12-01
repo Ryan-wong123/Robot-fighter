@@ -1,15 +1,18 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using WobbleBrawl.Monetization;
+using WobbleBrawl.Core;
 
 public sealed class AdServiceTests
 {
     [Test]
     public void EditorUsesFakeOnlyWhenAdsAreAllowed()
     {
-        Assert.That(AdServiceFactory.Create(null, false, false, true), Is.Null);
-        using var service = AdServiceFactory.Create(null, true, false, true);
-        Assert.That(service, Is.TypeOf<FakeAdService>());
+        var consent = new ConsentService(AdPrivacyChoice.Unanswered, _ => true);
+        using var service = AdServiceFactory.Create(null, consent);
+        Assert.That(service.TryLoad(AdFormat.Rewarded), Is.False);
+        Assert.That(consent.AllowPersonalizedAds(true), Is.True);
+        Assert.That(service.TryLoad(AdFormat.Rewarded), Is.True);
     }
 
     [Test]

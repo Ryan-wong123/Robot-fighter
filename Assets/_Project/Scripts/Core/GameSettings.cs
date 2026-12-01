@@ -17,6 +17,7 @@ namespace WobbleBrawl.Core
         public static event Action Changed;
         private static SaveService saves;
         private static SaveData saved;
+        public static ConsentService Consent { get; private set; }
         public static EconomyService Economy { get; private set; }
         public static string SaveError => saves?.LastError;
 
@@ -58,6 +59,19 @@ namespace WobbleBrawl.Core
             saves = new SaveService(System.IO.Path.Combine(Application.persistentDataPath, "save.json"));
             saved = saves.Load();
             Economy = new EconomyService(saves, saved);
+            Consent = new ConsentService(saved.AdPrivacy, choice =>
+            {
+                var previous = saved.AdPrivacy;
+                saved.AdPrivacy = choice;
+                if (saves.Save(saved))
+                {
+                    return true;
+                }
+
+                // Keep an in-memory denial even when writing to disk fails.
+                saved.AdPrivacy = choice == AdPrivacyChoice.NoAds ? choice : previous;
+                return false;
+            });
             var settings = saved.Settings;
             Master = settings.Master;
             Music = settings.Music;
@@ -88,6 +102,7 @@ namespace WobbleBrawl.Core
             saves = null;
             saved = null;
             Economy = null;
+            Consent = null;
         }
     }
 

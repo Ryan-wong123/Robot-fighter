@@ -781,7 +781,7 @@ The owner verified pickup, throws in both directions, recycling, respawn, and cl
 - **Section:** M5 — Monetization & launch (weeks 15-16)
 - **Prerequisites:** M3-01
 - **Read first:** docs/PRD.md section 12; docs/architecture.md section 18
-- **Notes:** Hide Unity LevelPlay (with Unity Ads network) behind IAdService; provide an editor/test fake. No SDK calls from gameplay or UI code. Keep local LevelPlay identifiers in ignored config. See [LevelPlay setup and verification](levelplay_setup.md).
+- **Notes:** Hide Unity LevelPlay (with Unity Ads network) behind IAdService; provide an editor/test fake. No SDK calls from gameplay or UI code. Keep local LevelPlay identifiers in ignored config. See [LevelPlay setup and verification](monetisation.md).
 - **Done when:** `AdServiceTests` passes through the task verifier and the Android LevelPlay suite verifies the Unity Ads adapter for the configured app.
 
 ### M5-02 — Rewarded ad placements; capped interstitials on results screen only
@@ -802,8 +802,8 @@ The owner verified pickup, throws in both directions, recycling, respawn, and cl
 - **Section:** M5 — Monetization & launch (weeks 15-16)
 - **Prerequisites:** M5-01
 - **Read first:** docs/PRD.md section 12; docs/architecture.md section 18
-- **Notes:** ConsentService must run before the first ad request; the game is not aimed at children.
-- **Done when:** the M0-01 checks in `Tools/tasks/verify.json` confirm the pinned editor version, package manifest and prototype asset layout.
+- **Notes:** The owner approved implementing this while M5-01 Android verification is pending. M5-01 remains a prerequisite for checking off M5-04.
+- **Done when:** the consent and save suites pass, and the [Ad Privacy checklist](monetisation.md#m5-04-ad-privacy) passes in Boot and Settings.
 
 ### M5-05 — Google Play: data-safety form, content rating questionnaire, target-audience declaration
 - **Section:** M5 — Monetization & launch (weeks 15-16)

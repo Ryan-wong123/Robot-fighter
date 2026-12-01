@@ -147,6 +147,11 @@ namespace WobbleBrawl.Monetization
             LevelPlay.OnInitFailed -= OnInitializationFailed;
         }
 
+        internal void WithdrawConsent()
+        {
+            LevelPlayPrivacySettings.SetGDPRConsent(false);
+        }
+
         public void Dispose()
         {
             if (disposed)

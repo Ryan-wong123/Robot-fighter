@@ -23,6 +23,7 @@ namespace WobbleBrawl.Core
     {
         public int Version = SaveService.CurrentVersion;
         public SavedSettings Settings = new SavedSettings();
+        public AdPrivacyChoice AdPrivacy;
         public int Coins;
         public List<string> UnlockedArenas = new List<string>();
         public List<string> UnlockedFighters = new List<string> { "Blobby" };
@@ -66,6 +67,12 @@ namespace WobbleBrawl.Core
                 if (data != null)
                     return data;
                 data = Read(path + ".bak");
+                if (data != null && data.AdPrivacy == AdPrivacyChoice.AdultOptIn)
+                {
+                    // A backup can predate a withdrawal. Ask again before using ads.
+                    data.AdPrivacy = AdPrivacyChoice.Unanswered;
+                }
+
                 return data ?? new SaveData();
             }
         }

@@ -27,6 +27,14 @@ namespace WobbleBrawl.UI
         private Text balance;
         private GameObject settingsPanel;
         private bool settingsOpen;
+        private bool privacyOpen;
+        private bool confirmedAdult;
+        private RectTransform privacyPanel;
+        private Text privacyDescription;
+        private Text privacyActionCaption;
+        private Button privacyAction;
+        private Button privacyDecline;
+        private string privacySaveMessage;
         private Button[] stageButtons;
         private Button[] difficultyButtons;
         private Toggle hazardsToggle;
@@ -131,6 +139,7 @@ namespace WobbleBrawl.UI
             Stretch((RectTransform)settingsPanel.transform, Vector2.zero, Vector2.one);
             settingsPanel.AddComponent<SettingsView>().Build(font);
             settingsPanel.SetActive(false);
+            BuildPrivacyPanel();
             pauseButton = CreateButton("Pause Match", 0f, Cream, out var pauseCaption);
             pauseCaption.text = "Pause";
             var pauseRect = (RectTransform)pauseButton.transform;
@@ -142,6 +151,81 @@ namespace WobbleBrawl.UI
             inputObject.transform.SetParent(transform, false);
             input = inputObject.GetComponent<EventSystem>();
             panel.SetActive(false);
+        }
+
+        private void BuildPrivacyPanel()
+        {
+            var open = CreateButton("Privacy Settings", -165f, Cream, out var openCaption);
+            open.transform.SetParent(settingsPanel.transform, false);
+            var buttonRect = (RectTransform)open.transform;
+            Place(buttonRect, 210f, 48f, -165f);
+            buttonRect.anchoredPosition += Vector2.right * 405f;
+            openCaption.text = "Ad Privacy";
+            open.onClick.AddListener(() =>
+            {
+                confirmedAdult = false;
+                privacySaveMessage = null;
+                privacyOpen = true;
+                Render();
+            });
+
+            privacyPanel = (RectTransform)Child(panel.transform, "Ad Privacy Screen", typeof(RectTransform)).transform;
+            Stretch(privacyPanel, Vector2.zero, Vector2.one);
+            Label(privacyPanel, "Privacy Title", 50, 150f).text = "Ad Privacy";
+            privacyDescription = Label(privacyPanel, "Privacy Details", 25, 65f);
+            Place(privacyDescription.rectTransform, 790f, 105f, 65f);
+            privacyAction = CreateButton("Privacy Continue", -55f, Cream, out privacyActionCaption);
+            privacyAction.transform.SetParent(privacyPanel, false);
+            privacyAction.onClick.AddListener(() =>
+            {
+                if (confirmedAdult)
+                {
+                    SavePrivacyChoice(true);
+                    return;
+                }
+
+                confirmedAdult = true;
+                RenderPrivacy();
+            });
+            privacyDecline = CreateButton("Privacy Decline", -135f, Green, out var declineCaption);
+            privacyDecline.transform.SetParent(privacyPanel, false);
+            declineCaption.text = "Play without ads";
+            privacyDecline.onClick.AddListener(() => SavePrivacyChoice(false));
+            privacyPanel.gameObject.SetActive(false);
+        }
+
+        private void RenderPrivacy()
+        {
+            string prompt = confirmedAdult
+                ? "Allow Unity Ads and its mediation partners to use device data for personalized ads?"
+                : "Personalized ads are optional and available only to players aged 18 or older.";
+            if (!confirmedAdult && privacyOpen)
+            {
+                string currentChoice = GameSettings.Consent.CanRequestAds ? "Allowed" : "Off";
+                prompt = $"Personalized ads: {currentChoice}\n{prompt}";
+            }
+
+            privacyDescription.text = privacySaveMessage ?? prompt;
+            privacyActionCaption.text = confirmedAdult ? "Allow personalized ads" : "I am 18 or older";
+            input.SetSelectedGameObject(privacyDecline.gameObject);
+        }
+
+        private void SavePrivacyChoice(bool allow)
+        {
+            bool saved = allow
+                ? GameSettings.Consent.AllowPersonalizedAds(confirmedAdult)
+                : GameSettings.Consent.DeclineAds();
+            privacySaveMessage = saved ? null : "Could not save your ad choice. Ads are disabled for this session.";
+            if (allow && !saved)
+            {
+                GameSettings.Consent.DeclineAds();
+                RenderPrivacy();
+                return;
+            }
+
+            privacyOpen = false;
+            confirmedAdult = false;
+            Render();
         }
 
         private void BuildMenuArtwork()
@@ -162,7 +246,9 @@ namespace WobbleBrawl.UI
         {
             if (app.IsPrimary && Input.GetKeyDown(KeyCode.Escape))
             {
-                if (settingsOpen)
+                if (privacyPanel.gameObject.activeSelf)
+                    SavePrivacyChoice(false);
+                else if (settingsOpen)
                     SecondaryAction();
                 else if (app.State == AppState.Match)
                     app.TogglePause();
@@ -181,8 +267,10 @@ namespace WobbleBrawl.UI
                 return;
             if (safeArea.width > 0 && safeArea.height > 0)
             {
-                Stretch(safeContent, new Vector2(safeArea.xMin / screenSize.x, safeArea.yMin / screenSize.y),
-                    new Vector2(safeArea.xMax / screenSize.x, safeArea.yMax / screenSize.y));
+                var min = new Vector2(safeArea.xMin / screenSize.x, safeArea.yMin / screenSize.y);
+                var max = new Vector2(safeArea.xMax / screenSize.x, safeArea.yMax / screenSize.y);
+                Stretch(safeContent, min, max);
+                Stretch(privacyPanel, min, max);
             }
             if (menuArt.texture != null)
             {
@@ -218,6 +306,18 @@ namespace WobbleBrawl.UI
                 input.SetSelectedGameObject(null);
             if (!visible)
                 return;
+
+            bool showPrivacy = !app.IsLoading && (privacyOpen ||
+                (app.State == AppState.MainMenu && GameSettings.Consent.Choice == AdPrivacyChoice.Unanswered));
+            safeContent.gameObject.SetActive(!showPrivacy);
+            privacyPanel.gameObject.SetActive(showPrivacy);
+            if (showPrivacy)
+            {
+                menuArt.gameObject.SetActive(false);
+                menuRail.SetActive(false);
+                RenderPrivacy();
+                return;
+            }
 
             settingsPanel.SetActive(settingsOpen);
             balance.gameObject.SetActive(!settingsOpen && !app.IsLoading && app.State != AppState.Match);
@@ -274,7 +374,8 @@ namespace WobbleBrawl.UI
             {
                 title.text = "Settings";
                 Place(title.rectTransform, 640f, 78f, 250f);
-                description.text = "";
+                description.text = privacySaveMessage ?? "";
+                Place(description.rectTransform, 820f, 46f, 204f);
                 secondaryText.text = "Back";
                 Place((RectTransform)secondary.transform, 310f, 58f, -255f);
                 input.SetSelectedGameObject(settingsPanel.transform.Find("Master Slider").gameObject);
