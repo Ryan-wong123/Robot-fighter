@@ -1,5 +1,7 @@
 # Monetisation setup
 
+For the release declarations, use the [Play Console worksheet](play_store_declarations.md) with the actual Android build and SDK configuration.
+
 M5-01 adds the ad service and an opt-in Android integration test. The Editor uses a fake. M5-04 adds Ad Privacy. M5-02 adds the Results-screen bonus button and interstitial cap.
 
 ## M5-01 LevelPlay dashboard and Unity setup

@@ -808,9 +808,9 @@ The owner verified pickup, throws in both directions, recycling, respawn, and cl
 ### M5-05 — Google Play: data-safety form, content rating questionnaire, target-audience declaration
 - **Section:** M5 — Monetization & launch (weeks 15-16)
 - **Prerequisites:** M5-03
-- **Read first:** docs/PRD.md section 12; docs/architecture.md section 18
-- **Notes:** Owner task. The agent prepares what it can and gives the owner exact steps.
-- **Done when:** the M0-01 checks in `Tools/tasks/verify.json` confirm the pinned editor version, package manifest and prototype asset layout.
+- **Read first:** docs/PRD.md sections 3 and 12; docs/architecture.md section 18
+- **Notes:** The [Play Console declaration worksheet](play_store_declarations.md) contains the draft answers and final-build audit checklist. The owner chooses the intended audience and submits the declarations.
+- **Done when:** the owner has verified M5-03 on Google Play, reviewed the actual AAB and published privacy policy, resolved the audience decision, and recorded the status of the three declarations for that build.
 
 ### M5-06 — Analytics and crash reporting
 - **Section:** M5 — Monetization & launch (weeks 15-16)

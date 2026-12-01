@@ -13,7 +13,7 @@ A mobile-first, 2.5D brawler in the spirit of Street Fighter, rebuilt around **c
 4. **Data-driven content.** New fighters, moves, items, and stages are added by authoring data and assets, not by rewriting code.
 
 ## 3. Target Audience & Platform
-- **Audience:** casual-to-mid-core mobile players, 10+, who like party/brawler games (think "Stick Fight", "Party Animals", "Brawlhalla"-lite) and short sessions.
+- **Audience:** casual-to-mid-core mobile players, 10+, who like party/brawler games (think "Stick Fight", "Party Animals", "Brawlhalla"-lite) and short sessions. The final Google Play age groups remain open because this overlaps with Play’s child audience groups and conflicts with decision 11. See [Play Console declarations](play_store_declarations.md).
 - **Platforms:** Android and iOS **(primary)**. Editor/desktop with keyboard/gamepad is a **dev convenience**, not a shipping target.
 - **Orientation:** landscape only. The Google Play copy, graphics, and gameplay capture steps are tracked in [Store listing](store_listing.md).
 - **Performance targets (start):** 60 FPS on a mid-range 2021 phone, 30 FPS floor on low-end; <= 150 MB install size for base game; cold start < 5 s. See [Android performance verification](performance.md).
@@ -221,7 +221,7 @@ Deadline: **5 months (about 20 weeks)**, solo. Dates are relative to the start. 
 8. **Server budget:** **$0/month** initially on Photon's free tiers; review as concurrent players grow. **[VERIFY]** that the free tier covers a public launch (see risks in [`architecture.md`](architecture.md) section 19).
 9. **Deliverable at 5 months:** a **fully deployable game on the Google Play Store** (not a demo). Online is the only stretch item; everything else in M0-M5 is required for release.
 10. **Team and schedule:** **solo developer; the deadline is 5 months** (see section 15.1 for the schedule and cut lines).
-11. **Age rating:** above the Google Play "child" audience: the game is **not** targeted at children, so it is not enrolled in the Families program. Expected rating is set via the Play Console content-rating (IARC) questionnaire for cartoon violence **[VERIFY]**. Consent and ad-personalization handling still apply.
+11. **Age rating and target audience [OPEN]:** Earlier launch planning assumed the game would not target children, while sections 3 and 12 still specify 10+. Resolve the intended audience before declaring Play age groups and assess Families requirements if children are intended users. The IARC content rating is separate and comes from the content questionnaire. See [Play Console declarations](play_store_declarations.md).
 12. **Chat:** **no free-text chat**, ever. Online communication is limited to fixed emotes/taunts if anything.
 13. **Git LFS:** yes, for large binaries (`.fbx`, `.blend`, textures, audio).
 14. **Art style:** **flat toon shading with outlines** for characters, props, stages and VFX (see [`characters.md`](characters.md) 3.4).
